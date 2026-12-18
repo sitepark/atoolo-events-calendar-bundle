@@ -7,6 +7,7 @@ namespace Atoolo\EventsCalendar\Service\GraphQL\Query;
 use Atoolo\Events\Search\Types\Search\Input\Input\XSearchEventsInput;
 use Atoolo\GraphQL\Search\Input\SearchInput;
 use Atoolo\GraphQL\Search\Query\Context\ContextDispatcher;
+use Atoolo\GraphQL\Search\Query\SearchQueryFactory;
 use Exception;
 use Overblog\GraphQLBundle\Annotation as GQL;
 use Atoolo\Search\Dto\Search\Result\SearchResult;
@@ -20,8 +21,9 @@ class SearchEvents
     public function __construct(
         private readonly \Atoolo\Search\Search $search,
         private readonly ContextDispatcher $contextDispatcher,
+        int $maxLimit = SearchQueryFactory::DEFAULT_MAX_LIMIT,
     ) {
-        $this->factory = new SearchEventsFactory();
+        $this->factory = new SearchEventsFactory($maxLimit);
     }
 
     #[GQL\Query(name: 'searchEvents', type: 'SearchResult!')]
