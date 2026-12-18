@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace Atoolo\EventsCalendar\Test\Service\GraphQL\Query;
 
 use Atoolo\EventsCalendar\Service\GraphQL\Query\SearchEvents;
+use Atoolo\GraphQL\Search\Input\InputFilter;
 use Atoolo\GraphQL\Search\Input\SearchContextInput;
 use Atoolo\GraphQL\Search\Input\SearchInput;
 use Atoolo\GraphQL\Search\Query\Context\ContextDispatcher;
+use Atoolo\GraphQL\Search\Query\Search as GraphQLSearch;
+use Atoolo\GraphQL\Search\Service\SolrInputGuard;
 use Atoolo\Search\Dto\Search\Query\SearchQuery;
 use Atoolo\Search\Dto\Search\Result\SearchResult;
 use Atoolo\Search\Search;
 use Exception;
+use InvalidArgumentException;
 use Overblog\GraphQLBundle\Error\UserError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 #[CoversClass(SearchEvents::class)]
 class SearchEventsTest extends TestCase
@@ -68,7 +73,7 @@ class SearchEventsTest extends TestCase
         $searchEvents = new SearchEvents(
             $this->search,
             $this->contextDispatcher,
-            20,
+            maxLimit: 20,
         );
         $searchEvents->searchEvents($searchInput);
     }
@@ -99,15 +104,43 @@ class SearchEventsTest extends TestCase
     {
         $searchInput = new SearchInput();
 
-        $originalException = new Exception('Search failed');
+        $originalException = new Exception('Solr HTTP error: internal details');
         $this->search
             ->expects($this->once())
             ->method('search')
             ->with($this->isInstanceOf(SearchQuery::class))
             ->willThrowException($originalException);
 
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())
+            ->method('error')
+            ->with($this->stringContains('Solr HTTP error: internal details'));
+
+        $searchEvents = new SearchEvents(
+            $this->search,
+            $this->contextDispatcher,
+            $logger,
+        );
+
         $this->expectException(UserError::class);
-        $this->expectExceptionMessage('Search failed');
+        $this->expectExceptionMessage(GraphQLSearch::ERROR_MESSAGE);
+
+        $searchEvents->searchEvents($searchInput);
+    }
+
+    public function testSearchEventsWithUnsafeInput(): void
+    {
+        $filter = new InputFilter();
+        $filter->query = '{!lucene}a';
+        $searchInput = new SearchInput();
+        $searchInput->filter = [$filter];
+
+        $this->search
+            ->expects($this->never())
+            ->method('search');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(SolrInputGuard::ERROR_MESSAGE);
 
         $this->searchEvents->searchEvents($searchInput);
     }

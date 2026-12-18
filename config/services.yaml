@@ -86,6 +86,7 @@ services:
       arguments:
           - '@atoolo_search.search'
           - '@atoolo_graphql_search.query_context_dispatcher'
+          - '@logger'
           - '%atoolo_graphql.max_limit%'
 
   atoolo_events_calendar.scheduling_factory:
