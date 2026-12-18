@@ -8,6 +8,7 @@ use Atoolo\Events\Search\Types\Search\Input\Input\XSearchEventsInput;
 use Atoolo\GraphQL\Search\Input\SearchInput;
 use Atoolo\GraphQL\Search\Query\Context\ContextDispatcher;
 use Atoolo\GraphQL\Search\Query\Search;
+use Atoolo\GraphQL\Search\Query\SearchQueryFactory;
 use Atoolo\GraphQL\Search\Service\SolrInputGuard;
 use Exception;
 use Overblog\GraphQLBundle\Annotation as GQL;
@@ -27,8 +28,9 @@ class SearchEvents
         private readonly \Atoolo\Search\Search $search,
         private readonly ContextDispatcher $contextDispatcher,
         private readonly LoggerInterface $logger = new NullLogger(),
+        int $maxLimit = SearchQueryFactory::DEFAULT_MAX_LIMIT,
     ) {
-        $this->factory = new SearchEventsFactory();
+        $this->factory = new SearchEventsFactory($maxLimit);
         $this->inputGuard = new SolrInputGuard();
     }
 
