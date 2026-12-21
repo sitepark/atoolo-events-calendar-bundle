@@ -59,6 +59,25 @@ class SearchEventsTest extends TestCase
         $this->assertSame($expectedResult, $result);
     }
 
+    public function testSearchEventsWithMaxLimit(): void
+    {
+        $searchInput = new SearchInput();
+        $searchInput->limit = 50;
+
+        $this->search
+            ->expects($this->once())
+            ->method('search')
+            ->with($this->callback(fn(SearchQuery $query) => $query->limit === 20))
+            ->willReturn(new SearchResult(0, 20, 0, [], [], null, 0));
+
+        $searchEvents = new SearchEvents(
+            $this->search,
+            $this->contextDispatcher,
+            maxLimit: 20,
+        );
+        $searchEvents->searchEvents($searchInput);
+    }
+
     public function testSearchEventsWithContext(): void
     {
         $searchInput = new SearchInput();
