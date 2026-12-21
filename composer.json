@@ -18,7 +18,7 @@
         "atoolo/resource-bundle": "^1.11.0",
         "atoolo/search-bundle": "^1.20.0",
         "dragonmantank/cron-expression": "^3.3",
-        "eluceo/ical": "2.14 || 2.15",
+        "eluceo/ical": "^2.18.0",
         "phpro/api-problem-bundle": "^1.9",
         "rlanvin/php-rrule": "^2.5",
         "soundasleep/html2text": "^2.1",
